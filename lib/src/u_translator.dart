@@ -127,6 +127,16 @@ class UTranslator {
         onTranslated?.call(translatedText);
       }
 
+      LogUtils.printLog('''
+=============================================================================
+Translated from "$fromLanguage" to "$toLanguage"
+-----------------------------------------------------------------------------
+Original text: $text
+-----------------------------------------------------------------------------
+Translated text: $translatedText
+=============================================================================
+''');
+
       return translatedText ?? text;
     } catch (e) {
       LogUtils.printLog(e);
