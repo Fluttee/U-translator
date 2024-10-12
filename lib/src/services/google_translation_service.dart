@@ -1,8 +1,9 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 import '../constants/endpoints/translation_endpoints.dart';
 import '../core/exceptions/translation_exception.dart';
-import '../core/utils/parser_utils.dart';
 import 'translation_service.dart';
 
 /// [GoogleTranslationService] class that provides access to the Google Translation Service.
@@ -39,7 +40,7 @@ class GoogleTranslationService extends TranslationService {
 
       if (response.statusCode == 200) {
         final body = response.body;
-        return ParserUtils.parseGoogleTranslateResult(body) ?? text;
+        return parser(body) ?? text;
       }
 
       throw TranslationException(
@@ -49,5 +50,54 @@ class GoogleTranslationService extends TranslationService {
     } catch (e) {
       rethrow;
     }
+  }
+
+  /// Parse the result from Google Translate API
+  ///
+  /// For example input
+  /// ```json
+  /// [[["Bonjour le monde!","Hello, World!",null,null,10]],null,"en",null,null,null,null,[]]
+  /// ```
+  ///
+  /// Get `Bonjour, Monde!` as output
+  @override
+  String? parser(Object? input) {
+    if (input == null) {
+      return null;
+    }
+
+    if (input is List) {
+      var result = input;
+      if (result.isNotEmpty && result[0] is List) {
+        result = result[0] as List;
+        if (result.isNotEmpty && result[0] is List) {
+          result = result[0] as List;
+          if (result.isNotEmpty && result[0] is String) {
+            return result[0];
+          }
+        }
+      }
+    }
+
+    if (input is String) {
+      try {
+        var result = jsonDecode(input);
+        if (result is List) {
+          if (result.isNotEmpty && result[0] is List) {
+            result = result[0] as List;
+            if (result.isNotEmpty && result[0] is List) {
+              result = result[0] as List;
+              if (result.isNotEmpty && result[0] is String) {
+                return result[0];
+              }
+            }
+          }
+        }
+      } catch (e) {
+        return input;
+      }
+    }
+
+    return null;
   }
 }

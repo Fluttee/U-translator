@@ -11,4 +11,7 @@ abstract class TranslationService {
     final String from,
     final String to,
   );
+
+  /// Parse the result from API
+  Object? parser(Object? input);
 }
