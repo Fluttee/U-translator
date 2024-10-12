@@ -4,8 +4,12 @@ Unofficial translations for popular translation services
 
 # Supported services
 
-- [x] Unofficial Google translate API (translate.googleapis.com)
-- [x] Unofficial Google translate Url (clients5.google.com)
+|Service|Supported|Note|
+|:--|:-:|:--|
+|Unofficial Google translate API (translate.googleapis.com)|✅|Long text is already supported|
+|Unofficial Google translate Url (clients5.google.com)|✅|Long text supported (Requires customizing API response)|
+|Yandex|❌||
+|Any AI/ML services|❌||
 
 
 # Supported features
@@ -20,6 +24,9 @@ Unofficial translations for popular translation services
 |`Text.rich` widget extension|❌||
 |Custom `RichText` widget|❌||
 |`RichText` widget extension|❌||
+|Cache response|❌||
+|Clear cache|❌||
+|Retry if tranlation fails|❌||
 
 # Usage
 

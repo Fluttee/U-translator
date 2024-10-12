@@ -4,6 +4,7 @@ import 'package:u_translator/u_translator.dart';
 import 'src/configs/app_configs.dart';
 import 'src/presentation/screens/multi_paragraphs_screen.dart';
 import 'src/presentation/screens/simple_sentence_screen.dart';
+import 'src/presentation/screens/translation_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +52,7 @@ class _MyHomePageState extends State<MyHomePage> {
           return IndexedStack(
             index: index,
             children: const [
+              TranslationScreen(),
               SimpleSentenceScreen(),
               MultiParagraphsScreen(),
             ],
@@ -59,6 +61,10 @@ class _MyHomePageState extends State<MyHomePage> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.translate),
+            label: 'Translate',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.short_text_rounded),
             label: 'Sentence',

@@ -21,7 +21,6 @@ class LanguageSelectorWidget extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             DropdownMenu<String>(
