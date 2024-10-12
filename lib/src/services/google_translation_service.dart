@@ -34,6 +34,7 @@ class GoogleTranslationService extends TranslationService {
           'q': text,
           'sl': from,
           'tl': to,
+          // 'text': text, // Pefer to use `q` query parameter instead of `text` query parameter
         },
       );
 
@@ -63,42 +64,26 @@ class GoogleTranslationService extends TranslationService {
   /// Get `Bonjour, Monde!` as output
   @override
   String? parser(Object? input) {
-    if (input == null) {
+    final stringBuffer = StringBuffer();
+
+    try {
+      final jsonData = input is String ? jsonDecode(input) : input;
+
+      if (jsonData is List && jsonData.isNotEmpty && jsonData[0] is List) {
+        final results = jsonData[0] as List;
+        for (var c = 0; c < results.length; c++) {
+          final result = results[c] as List;
+          if (result.isNotEmpty && result[0] is String) {
+            stringBuffer.write(result[0]);
+          }
+        }
+      }
+    } catch (e) {
       return null;
     }
 
-    if (input is List) {
-      var result = input;
-      if (result.isNotEmpty && result[0] is List) {
-        result = result[0] as List;
-        if (result.isNotEmpty && result[0] is List) {
-          result = result[0] as List;
-          if (result.isNotEmpty && result[0] is String) {
-            return result[0];
-          }
-        }
-      }
-    }
+    final translated = stringBuffer.toString();
 
-    if (input is String) {
-      try {
-        var result = jsonDecode(input);
-        if (result is List) {
-          if (result.isNotEmpty && result[0] is List) {
-            result = result[0] as List;
-            if (result.isNotEmpty && result[0] is List) {
-              result = result[0] as List;
-              if (result.isNotEmpty && result[0] is String) {
-                return result[0];
-              }
-            }
-          }
-        }
-      } catch (e) {
-        return input;
-      }
-    }
-
-    return null;
+    return translated;
   }
 }
