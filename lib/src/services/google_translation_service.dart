@@ -27,7 +27,8 @@ class GoogleTranslationService extends TranslationService {
         enpoints.baseUrl,
         enpoints.translate,
         {
-          'client': 'gtx',
+          'client':
+              'gtx', // 't' (should as default) or 'gtx' (blocking ip sometimes)
           'dt': 't',
           'op': 'translate',
           'q': text,

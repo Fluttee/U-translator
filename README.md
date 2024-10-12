@@ -2,6 +2,12 @@
 
 Unofficial translations for popular translation services
 
+# Supported services
+
+- [x] Unofficial Google translate API (translate.googleapis.com)
+- [x] Unofficial Google translate Url (clients5.google.com)
+
+
 # Supported features
 |Feature|Supported|Note|
 |:--|:-:|:--|
