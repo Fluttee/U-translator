@@ -7,6 +7,7 @@ class ULanguageList {
   /// List languages ​​supported by Google Translate (ISO-639 code)
   /// https://cloud.google.com/translate/docs/languages
   static final languages = {
+    'auto': 'Auto Detect',
     'af': 'Afrikaans',
     'sq': 'Albanian',
     'am': 'Amharic',
