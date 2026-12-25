@@ -52,7 +52,7 @@ try {
 
 ### Widgets
 
-They show the original first, then the translation. A text is translated once, and again only when the text or the language changes.
+They show the original first, then the translation. A rebuild does not translate again, a change of the text or the language does. A widget that is removed and created again, like in a long list, asks Google again.
 
 ```dart
 UTranslatorText('Hello, World!', to: 'fr', style: style)

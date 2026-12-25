@@ -31,5 +31,6 @@ jobs:
         working-directory: example
       - run: dart format --output=none --set-exit-if-changed lib test
         if: matrix.flutter == ''
-      - run: dart pub publish --dry-run
+      # `pub get` can change example/pubspec.lock, which is only a warning.
+      - run: dart pub publish --dry-run --ignore-warnings
         if: matrix.flutter == ''

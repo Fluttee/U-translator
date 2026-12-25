@@ -17,7 +17,7 @@ flutter build ios --simulator --debug -t tool/record_demo.dart
 xcrun simctl install booted build/ios/iphonesimulator/Runner.app
 xcrun simctl launch booted com.smartwidget.utranslator.example
 xcrun simctl io booted recordVideo --codec h264 demo.mov # Ctrl+C after 12 seconds
-ffmpeg -ss 1.5 -i demo.mov -t 10 -vf "fps=8,crop=iw:ih*0.925:0:ih*0.075,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" ../resources/demo.gif
+ffmpeg -ss 3.3 -i demo.mov -t 8.5 -vf "fps=8,crop=iw:ih*0.925:0:ih*0.075,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" ../resources/demo.gif
 ```
 
 `flutter build ios` can change files in `ios/`: restore them.
