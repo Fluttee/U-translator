@@ -7,7 +7,7 @@ Unofficial translations for popular translation services
 |Service|Supported|Note|
 |:--|:-:|:--|
 |Unofficial Google translate API (translate.googleapis.com)|✅|Long text is already supported|
-|Unofficial Google translate Url (clients5.google.com)|✅|Long text supported (Requires customizing API response)|
+|Unofficial Google translate Url (clients5.google.com)|✅|Long text is already supported|
 |Yandex|❌||
 |Any AI/ML services|❌||
 
@@ -18,6 +18,7 @@ Unofficial translations for popular translation services
 |Custom Text widget (`UTranslatorText`)|✅|Is rebuilt everytime the widget is rebuilt|
 |Custom Builder widget (`UTranslatorBuilder`)|✅|Is rebuilt everytime the widget is rebuilt|
 |Translate method (`UTranslator.instance`)|✅||
+|Translate method that throws (`translateOrThrow`)|✅|Also tells the source language|
 |Translate method (String extension)|✅||
 |Translate method (Text widget extension)|✅|Is rebuilt everytime the widget is rebuilt|
 |Custom `Text.rich` widget|❌||
@@ -116,6 +117,25 @@ Text(
     to: outputLanguage,
 ),
 ```
+
+## 6. Know the source language and why it failed
+```dart
+try {
+    final result = await UTranslator.instance.translateOrThrow(
+        _kOriginalText,
+        to: 'vi',
+    );
+    print('${result.from}: ${result.text}');
+} on TranslationException catch (e) {
+    print(e.statusCode); // 429: Google refuses this IP address for now
+}
+```
+
+# Notes
+
+- These Google endpoints are not official: Google can change or block them at any time. They need no key.
+- Call them from the user's device. Google answers 429 to many server IP addresses.
+- The text goes to Google: say so in your privacy policy.
 
 # Demo
 

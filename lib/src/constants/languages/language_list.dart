@@ -156,11 +156,7 @@ class ULanguageList {
       return 'Auto Detect';
     }
 
-    if (isSupportedLanguage(langCode)) {
-      return languages[langCode];
-    }
-
-    return null;
+    return languages[code] ?? languages[langCode];
   }
 
   static bool isSupportedLanguage(String? code) {

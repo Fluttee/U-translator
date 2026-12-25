@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+
 import '../constants/endpoints/google_client_endpoints.dart';
 import '../constants/endpoints/google_translation_endpoints.dart';
 import '../constants/enums/translation_services.dart';
@@ -8,15 +10,24 @@ import 'translation_service.dart';
 class TranslationServiceFactory {
   const TranslationServiceFactory._();
 
-  static TranslationService create(TranslationServices? service) {
+  static TranslationService create(
+    TranslationServices service, {
+    http.Client? client,
+    Duration timeout = TranslationService.defaultTimeout,
+  }) {
     switch (service) {
       case TranslationServices.googleClient:
-        final enpoints = GoogleClientEndPoints();
-        return GoogleClientService(enpoints: enpoints);
+        return GoogleClientService(
+          enpoints: GoogleClientEndPoints(),
+          client: client,
+          timeout: timeout,
+        );
       case TranslationServices.google:
-      default:
-        final enpoints = GoogleTranslationEndPoints();
-        return GoogleTranslationService(enpoints: enpoints);
+        return GoogleTranslationService(
+          enpoints: GoogleTranslationEndPoints(),
+          client: client,
+          timeout: timeout,
+        );
     }
   }
 }

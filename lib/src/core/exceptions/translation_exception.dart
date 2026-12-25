@@ -3,13 +3,20 @@ class TranslationException implements Exception {
   const TranslationException({
     this.message,
     this.statusCode,
+    this.cause,
   });
 
   final String? message;
+
+  /// The HTTP status of the answer, if there was one. 429 means that the
+  /// service refuses this IP address for now.
   final int? statusCode;
+
+  /// The error behind this one, such as a timeout or no network
+  final Object? cause;
 
   @override
   String toString() {
-    return 'Translation Exception: $message, statusCode: $statusCode';
+    return 'Translation Exception: $message, statusCode: $statusCode, cause: $cause';
   }
 }

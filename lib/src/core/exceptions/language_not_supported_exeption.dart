@@ -1,6 +1,11 @@
+import 'translation_exception.dart';
+
 /// Exception that is thrown when a language is not supported
-class LanguageNotSupportedExeption implements Exception {
-  LanguageNotSupportedExeption(this.language, {this.isOutputLanguage = false});
+class LanguageNotSupportedExeption extends TranslationException {
+  const LanguageNotSupportedExeption(
+    this.language, {
+    this.isOutputLanguage = false,
+  });
 
   final String? language;
   final bool isOutputLanguage;
