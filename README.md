@@ -1,7 +1,6 @@
 # u_translator
 
 [![pub package](https://img.shields.io/pub/v/u_translator.svg)](https://pub.dev/packages/u_translator)
-[![CI](https://github.com/Fluttee/U-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/Fluttee/U-translator/actions/workflows/ci.yml)
 
 Translate text in Flutter with Google Translate, free and without an API key.
 
@@ -16,6 +15,17 @@ Translate text in Flutter with Google Translate, free and without an API key.
 - `UTranslatorText`, `UTranslatorBuilder`, and `translate()` on `String` and `Text`
 - Long texts
 - Android, iOS, web, macOS, Windows, Linux
+
+## Supported services
+
+| Service | Supported |
+|:--|:-:|
+| Google Translate (`translate.googleapis.com`) | ✅ |
+| Google Translate (`clients5.google.com`) | ✅ |
+| Yandex | Planned |
+| AI and ML services | Planned |
+
+Cache, retry and `Text.rich` are planned too, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
 
 ## Install
 
