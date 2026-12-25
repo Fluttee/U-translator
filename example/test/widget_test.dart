@@ -51,6 +51,10 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Sentence').last);
     await tester.pumpAndSettle();
+    final bar = tester.widget<BottomNavigationBar>(
+      find.byType(BottomNavigationBar),
+    );
+    expect(bar.currentIndex, 1);
     expect(_shown(kSentence), findsOneWidget);
     expect(_shown('vi:$kSentence'), findsNWidgets(3));
     expect(_shown('(en) vi:$kSentence'), findsOneWidget);

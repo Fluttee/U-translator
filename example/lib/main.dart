@@ -40,25 +40,22 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  ValueNotifier indexNotifier = ValueNotifier(0);
+  int index = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ValueListenableBuilder(
-        valueListenable: indexNotifier,
-        builder: (context, index, child) {
-          return IndexedStack(
-            index: index,
-            children: const [
-              TranslationScreen(),
-              SamplesScreen(title: 'Sentence', text: kSentence),
-              SamplesScreen(title: 'Paragraphs', text: kParagraph),
-            ],
-          );
-        },
+      body: IndexedStack(
+        index: index,
+        children: const [
+          TranslationScreen(),
+          SamplesScreen(title: 'Sentence', text: kSentence),
+          SamplesScreen(title: 'Paragraphs', text: kParagraph),
+        ],
       ),
       bottomNavigationBar: BottomNavigationBar(
+        currentIndex: index,
+        onTap: (value) => setState(() => index = value),
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.translate),
@@ -73,9 +70,6 @@ class _MyHomePageState extends State<MyHomePage> {
             label: 'Paragraph',
           ),
         ],
-        onTap: (value) {
-          indexNotifier.value = value;
-        },
       ),
     );
   }
