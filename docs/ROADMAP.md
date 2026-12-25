@@ -32,5 +32,7 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 
 ## Before 1.0.0
 
+- [ ] Check the pub.dev score of 0.1.0 (published on 2026-12-26, not scored yet that day). pana gave 160/160 before the last languages were added.
+- [ ] Decide on a verified publisher: it needs a domain. The package has none yet.
 - [ ] Try the package on Windows and Linux. The example has no project for them.
 - [ ] Move the example to `package:material_ui`: Flutter 3.50 marks `package:flutter/material.dart` as deprecated.
