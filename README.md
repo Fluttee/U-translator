@@ -97,7 +97,7 @@ UTranslatorText('Hello, World!')
 
 `UTranslator.instance.setOutputLanguage('vi')` changes the language later. Widgets without `to` are translated again.
 
-The language codes are in `ULanguageList.languages`.
+The language codes are in `ULanguageList.languages`, more than 240 languages. Capitals do not matter, and `zh_CN` works like `zh-CN`.
 
 ### In your tests
 

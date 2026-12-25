@@ -244,6 +244,34 @@ void main() {
     expect(requests, isEmpty);
   });
 
+  test('sends the code as Google writes it', () async {
+    final requests = await _init(() => _google);
+    await translator.translateOrThrow('Hello', from: 'EN', to: 'zh_tw');
+    expect(requests.single.url.queryParameters['sl'], 'en');
+    expect(requests.single.url.queryParameters['tl'], 'zh-TW');
+
+    translator.setOutputLanguage('PT_pt');
+    expect(translator.outputLanguage, 'pt-PT');
+  });
+
+  test('capitals and _ do not matter in a language code', () {
+    for (final code in ULanguageList.languages.keys) {
+      for (final written in [
+        code,
+        code.toLowerCase(),
+        code.toUpperCase(),
+        code.replaceAll('-', '_'),
+      ]) {
+        expect(ULanguageList.normalizeCode(written), code);
+        expect(ULanguageList.isSupportedLanguage(written), isTrue);
+      }
+    }
+    for (final code in [null, '', 'xx', 'zh-XX']) {
+      expect(ULanguageList.normalizeCode(code), isNull);
+      expect(ULanguageList.isSupportedLanguage(code), isFalse);
+    }
+  });
+
   test('names a language code with capitals', () {
     expect(ULanguageList.getLanguageName('zh-CN'), 'Chinese (Simplified)');
     expect(ULanguageList.getLanguageName('auto'), 'Auto Detect');

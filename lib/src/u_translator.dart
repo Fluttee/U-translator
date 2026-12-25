@@ -84,9 +84,7 @@ class UTranslator {
   /// UTranslator.instance.setOutputLanguage('fr');
   /// ```
   void setOutputLanguage(String? outputLanguage) {
-    _outputLanguage.value = ULanguageList.isSupportedLanguage(outputLanguage)
-        ? outputLanguage
-        : null;
+    _outputLanguage.value = ULanguageList.normalizeCode(outputLanguage);
   }
 
   /// Translate the given [text] from [from] language to [to] language if [to] is not null.
@@ -151,17 +149,19 @@ class UTranslator {
     final String? from,
     final String? to,
   }) async {
-    final fromLanguage = from ?? StringConstant.auto;
-    final toLanguage = to ?? _outputLanguage.value;
+    final fromLanguage =
+        ULanguageList.normalizeCode(from ?? StringConstant.auto);
+    final toLanguage = ULanguageList.normalizeCode(to ?? _outputLanguage.value);
 
-    if (!ULanguageList.isSupportedLanguage(fromLanguage)) {
-      throw LanguageNotSupportedException(fromLanguage);
+    if (fromLanguage == null) {
+      throw LanguageNotSupportedException(from);
     }
 
-    if (toLanguage == null ||
-        toLanguage.toLowerCase() == StringConstant.auto ||
-        !ULanguageList.isSupportedLanguage(toLanguage)) {
-      throw LanguageNotSupportedException(toLanguage, isOutputLanguage: true);
+    if (toLanguage == null || toLanguage == StringConstant.auto) {
+      throw LanguageNotSupportedException(
+        to ?? _outputLanguage.value,
+        isOutputLanguage: true,
+      );
     }
 
     // Nothing to translate: do not ask the service.
