@@ -1,0 +1,196 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:u_translator/u_translator.dart';
+
+/// An answer as Google sends it: UTF-8 JSON.
+http.Response _json(Object? body, [int status = 200]) => http.Response.bytes(
+      utf8.encode(jsonEncode(body)),
+      status,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+
+final _google = _json([
+  [
+    ['Xin chào. ', 'Hello. ', null, null, 3],
+    ['Ứng dụng bị lỗi.', 'The app crashes.', null, null, 3],
+  ],
+  null,
+  'en',
+]);
+
+Future<List<http.Request>> _init(
+  FutureOr<http.Response> Function() answer, {
+  TranslationServices service = TranslationServices.google,
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  final requests = <http.Request>[];
+  await UTranslator.instance.init(
+    service: service,
+    outputLanguage: 'vi',
+    timeout: timeout,
+    client: MockClient((request) async {
+      requests.add(request);
+      return answer();
+    }),
+  );
+  return requests;
+}
+
+Matcher _fails({int? status, Object? cause = anything}) => throwsA(
+      isA<TranslationException>()
+          .having((e) => e.statusCode, 'statusCode', status)
+          .having((e) => e.cause, 'cause', cause),
+    );
+
+void main() {
+  final translator = UTranslator.instance;
+
+  test('joins the pieces and tells the source language', () async {
+    final requests = await _init(() => _google);
+    final result = await translator.translateOrThrow('Hello. The app crashes.');
+
+    expect(result.text, 'Xin chào. Ứng dụng bị lỗi.');
+    expect(result.from, 'en');
+    final request = requests.single;
+    expect(request.url.host, 'translate.googleapis.com');
+    expect(request.url.queryParameters['sl'], 'auto');
+    expect(request.url.queryParameters['tl'], 'vi');
+  });
+
+  test('sends the text in the body, not in the URL', () async {
+    final requests = await _init(() => _google);
+    final text = 'Lỗi & "treo" máy? ' * 500;
+    await translator.translateOrThrow(text, from: 'vi', to: 'en');
+
+    final request = requests.single;
+    expect(request.method, 'POST');
+    expect(request.bodyFields, {'q': text});
+    expect(request.url.queryParameters, isNot(contains('q')));
+    expect(request.url.queryParameters['tl'], 'en');
+  });
+
+  test('googleClient reads both answers', () async {
+    await _init(
+      () => _json([
+        ['Xin chào', 'en'],
+      ]),
+      service: TranslationServices.googleClient,
+    );
+    final auto = await translator.translateOrThrow('Hello');
+    expect(auto.text, 'Xin chào');
+    expect(auto.from, 'en');
+
+    await _init(
+      () => _json(['Xin chào']),
+      service: TranslationServices.googleClient,
+    );
+    final named = await translator.translateOrThrow('Hello', from: 'en');
+    expect(named.text, 'Xin chào');
+    expect(named.from, isNull);
+  });
+
+  group('failures', () {
+    test('a refused request keeps its status', () async {
+      await _init(() => _json(null, 429));
+      await expectLater(
+        translator.translateOrThrow('Hello'),
+        _fails(status: 429, cause: isNull),
+      );
+    });
+
+    test('no network', () async {
+      await _init(() => throw http.ClientException('offline'));
+      await expectLater(
+        translator.translateOrThrow('Hello'),
+        _fails(cause: isA<http.ClientException>()),
+      );
+    });
+
+    test('no answer in time', () async {
+      await _init(
+        () => Completer<http.Response>().future,
+        timeout: const Duration(milliseconds: 20),
+      );
+      await expectLater(
+        translator.translateOrThrow('Hello'),
+        _fails(cause: isA<TimeoutException>()),
+      );
+    });
+
+    test('an answer without a translation', () async {
+      for (final service in TranslationServices.values) {
+        for (final body in <Object?>[null, <Object?>[], 'x', <String, int>{}]) {
+          await _init(() => _json(body), service: service);
+          await expectLater(
+            translator.translateOrThrow('Hello'),
+            _fails(status: 200),
+          );
+        }
+      }
+      await _init(() => http.Response('<html></html>', 200));
+      await expectLater(
+        translator.translateOrThrow('Hello'),
+        _fails(status: 200, cause: isA<FormatException>()),
+      );
+    });
+
+    test('an unknown language, without a request', () async {
+      final requests = await _init(() => _google);
+      for (final call in [
+        () => translator.translateOrThrow('Hello', to: 'xx'),
+        () => translator.translateOrThrow('Hello', to: 'auto'),
+        () => translator.translateOrThrow('Hello', from: 'xx'),
+      ]) {
+        await expectLater(
+          call(),
+          throwsA(
+            allOf(
+              isA<TranslationException>(),
+              isA<LanguageNotSupportedExeption>(),
+            ),
+          ),
+        );
+      }
+      expect(requests, isEmpty);
+    });
+
+    test('translate gives back the original', () async {
+      await _init(() => _json(null, 429));
+      var called = false;
+      final text = await translator.translate(
+        'Hello',
+        onTranslated: (_) => called = true,
+      );
+      expect(text, 'Hello');
+      expect(called, isFalse);
+    });
+  });
+
+  test('translate calls back with the translation', () async {
+    await _init(() => _google);
+    String? seen;
+    final text = await translator.translate(
+      'Hello',
+      onTranslated: (value) => seen = value,
+    );
+    expect(text, 'Xin chào. Ứng dụng bị lỗi.');
+    expect(seen, text);
+  });
+
+  test('a blank text is not sent', () async {
+    final requests = await _init(() => _google);
+    expect((await translator.translateOrThrow(' \n')).text, ' \n');
+    expect(requests, isEmpty);
+  });
+
+  test('names a language code with capitals', () {
+    expect(ULanguageList.getLanguageName('zh-CN'), 'Chinese (Simplified)');
+    expect(ULanguageList.getLanguageName('auto'), 'Auto Detect');
+    expect(ULanguageList.getLanguageName('EN'), 'English');
+    expect(ULanguageList.getLanguageName('xx'), isNull);
+  });
+}

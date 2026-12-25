@@ -1,15 +1,14 @@
-import 'dart:convert';
-
-import 'package:http/http.dart' as http;
-
 import '../constants/endpoints/translation_endpoints.dart';
-import '../core/exceptions/translation_exception.dart';
+import '../models/translation_result.dart';
 import 'translation_service.dart';
 
 /// [GoogleClientService] class that provides access to the Google Translation Service.
 class GoogleClientService extends TranslationService {
-  GoogleClientService({required TranslationEndPoints enpoints})
-      : _enpoints = enpoints;
+  GoogleClientService({
+    required TranslationEndPoints enpoints,
+    super.client,
+    super.timeout,
+  }) : _enpoints = enpoints;
 
   final TranslationEndPoints _enpoints;
 
@@ -17,39 +16,12 @@ class GoogleClientService extends TranslationService {
   TranslationEndPoints get enpoints => _enpoints;
 
   @override
-  Future<String> translate(
-    final String text,
-    final String from,
-    final String to,
-  ) async {
-    try {
-      final uri = Uri.https(
-        enpoints.baseUrl,
-        enpoints.translate,
-        {
-          'client':
-              'dict-chrome-ex', // Needs to be dict-chrome-ex or else you'll get a 403 error.
-          'q': text,
-          'sl': from,
-          'tl': to,
-        },
-      );
-
-      final response = await http.get(uri);
-
-      if (response.statusCode == 200) {
-        final body = response.body;
-        return parser(body) ?? text;
-      }
-
-      throw TranslationException(
-        message: 'Failed to translate',
-        statusCode: response.statusCode,
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
+  Map<String, String> query(String from, String to) => {
+        'client':
+            'dict-chrome-ex', // Needs to be dict-chrome-ex or else you'll get a 403 error.
+        'sl': from,
+        'tl': to,
+      };
 
   /// Parse the result from Google Translate API
   ///
@@ -57,38 +29,26 @@ class GoogleClientService extends TranslationService {
   /// ```json
   /// [["Bonjour le monde!","en"]]
   /// ```
+  /// or, when the request names the source language, `["Bonjour le monde!"]`
   ///
-  /// Get `Bonjour, Monde!` as output
+  /// Get `Bonjour le monde!` as output
   @override
-  String? parser(Object? input) {
-    if (input == null) {
+  TranslationResult? parser(Object? json) {
+    if (json is! List || json.isEmpty) {
       return null;
     }
 
-    if (input is List) {
-      var result = input;
-      if (result.isNotEmpty && result[0] is List) {
-        result = result[0] as List;
-        if (result.isNotEmpty && result[0] is String) {
-          return result[0];
-        }
-      }
+    final first = json[0];
+    if (first is String) {
+      return TranslationResult(text: first);
     }
 
-    if (input is String) {
-      try {
-        var result = jsonDecode(input);
-        if (result is List) {
-          if (result.isNotEmpty && result[0] is List) {
-            result = result[0] as List;
-            if (result.isNotEmpty && result[0] is String) {
-              return result[0];
-            }
-          }
-        }
-      } catch (e) {
-        return input;
-      }
+    if (first is List && first.isNotEmpty && first[0] is String) {
+      final from = first.length > 1 ? first[1] : null;
+      return TranslationResult(
+        text: first[0] as String,
+        from: from is String ? from : null,
+      );
     }
 
     return null;
