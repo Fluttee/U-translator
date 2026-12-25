@@ -230,6 +230,14 @@ void main() {
     expect(seen, text);
   });
 
+  test('an error in the callback is not hidden', () async {
+    await _init(() => _google);
+    await expectLater(
+      translator.translate('Hello', onTranslated: (_) => throw StateError('x')),
+      throwsStateError,
+    );
+  });
+
   test('a blank text is not sent', () async {
     final requests = await _init(() => _google);
     expect((await translator.translateOrThrow(' \n')).text, ' \n');

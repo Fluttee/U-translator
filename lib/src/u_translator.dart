@@ -119,15 +119,16 @@ class UTranslator {
     final String? to,
     OnTranslated? onTranslated,
   }) async {
+    final TranslationResult result;
     try {
-      final result = await translateOrThrow(text, from: from, to: to);
-      onTranslated?.call(result.text);
-      return result.text;
+      result = await translateOrThrow(text, from: from, to: to);
     } catch (e) {
       LogUtils.printLog(e);
+      return text;
     }
 
-    return text;
+    onTranslated?.call(result.text);
+    return result.text;
   }
 
   /// Like [translate], but it also tells the language of the original text,
