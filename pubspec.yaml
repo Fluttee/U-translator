@@ -1,6 +1,6 @@
 name: u_translator
 description: "Unofficial translations for popular translation services."
-version: 0.0.1
+version: 0.1.0
 homepage: 'none'
 
 environment:
