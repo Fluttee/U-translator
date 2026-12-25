@@ -29,40 +29,40 @@ class _TranslationScreenState extends State<TranslationScreen> {
   CancelableCompleter<String>? cancelableCompleter;
 
   void onChangeInput() {
-    final text = inputController.text;
+    debounce?.cancel();
+    cancelableCompleter?.operation.cancel();
 
+    final text = inputController.text;
     if (text.isEmpty) {
-      outputController.text = '';
-      setState(() {});
+      outputController.clear();
       return;
     }
 
-    if (debounce?.isActive ?? false) {
-      debounce?.cancel();
-    }
-
     debounce = Timer(debounceTime, () async {
-      await cancelableCompleter?.operation.cancel();
-
-      cancelableCompleter = CancelableCompleter();
-      cancelableCompleter?.complete(
+      final completer = cancelableCompleter = CancelableCompleter<String>();
+      completer.complete(
         UTranslator.instance.translate(
           text,
           from: inputLanguageNotifier.value,
           to: outputLanguageNotifier.value,
         ),
       );
-      outputController.text =
-          await cancelableCompleter?.operation.valueOrCancellation() ?? '';
-      setState(() {});
+
+      final translatedText = await completer.operation.valueOrCancellation();
+      if (mounted && translatedText != null) {
+        outputController.text = translatedText;
+      }
     });
   }
 
   @override
   void dispose() {
-    if (debounce?.isActive ?? false) {
-      debounce?.cancel();
-    }
+    debounce?.cancel();
+    cancelableCompleter?.operation.cancel();
+    inputLanguageNotifier.dispose();
+    outputLanguageNotifier.dispose();
+    inputController.dispose();
+    outputController.dispose();
 
     super.dispose();
   }

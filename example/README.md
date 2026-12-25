@@ -1,16 +1,23 @@
-# example
+# u_translator example
 
-A new Flutter project.
+- **Translate**: type a text, choose the languages.
+- **Sentence** and **Paragraph**: the same text with each widget and extension.
 
-## Getting Started
+```sh
+cd example
+flutter run
+```
 
-This project is a starting point for a Flutter application.
+## Record resources/demo.gif
 
-A few resources to get you started if this is your first Flutter project:
+With a booted iOS simulator, from `example/`:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```sh
+flutter build ios --simulator --debug -t tool/record_demo.dart
+xcrun simctl install booted build/ios/iphonesimulator/Runner.app
+xcrun simctl launch booted com.smartwidget.utranslator.example
+xcrun simctl io booted recordVideo --codec h264 demo.mov # Ctrl+C after 12 seconds
+ffmpeg -ss 1.5 -i demo.mov -t 10 -vf "fps=8,crop=iw:ih*0.925:0:ih*0.075,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" ../resources/demo.gif
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+`flutter build ios` can change files in `ios/`: restore them.
