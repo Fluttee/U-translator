@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version in pubspec.yaml, and the latest.
+        flutter: ["3.24.0", ""]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter }}
+          cache: true
+      - run: flutter pub get
+      - run: dart analyze lib test
+      - run: flutter test
+      - run: flutter test
+        working-directory: example
+      - run: dart format --output=none --set-exit-if-changed lib test
+        if: matrix.flutter == ''
+      - run: dart pub publish --dry-run
+        if: matrix.flutter == ''
