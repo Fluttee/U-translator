@@ -16,7 +16,14 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 
 - [ ] `Text.rich` widget and extension. Today `Text.rich(...).translate()` comes back as it is.
 - [ ] `RichText` widget and extension.
-  - Open question: a sentence cut into spans loses its meaning when each span is translated alone, and the styles are lost when it is translated whole. Check first whether Google keeps simple HTML tags on these addresses.
+  - Open question: a sentence cut into spans loses its meaning when each span is translated alone, and the styles are lost when it is translated whole.
+  - Checked on 2026-12-26: both addresses keep `<b>` and `<a href>` around the right words (one sentence, English to French and Vietnamese). So send the whole text with tags.
+  - Still to check: nested tags, many spans, and `<` or `&` in the original text.
+
+## Later: pronunciation
+
+- [ ] **How to read the translation**, for example `Ohayō` for `おはよう`. A new field in `TranslationResult`.
+  - Checked on 2026-12-26: `translate.googleapis.com` sends it when the request also has `dt=rm`, in a last piece without text. Not checked on `clients5.google.com`.
 
 ## Later: other services
 
