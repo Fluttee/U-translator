@@ -2,9 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import '../widgets/u_translator_text.dart';
 
-/// Text widget extension to translate strings
+/// [Text] extension to translate its data
 extension UTranslatorTextWidgetExtension on Text {
-  /// This methos will translate the text everytime the widget is rebuilt
+  /// This text as a [UTranslatorText]
+  ///
+  /// A `Text.rich` has no plain data: it comes back as it is.
   Text translate({
     String? from,
     String? to,

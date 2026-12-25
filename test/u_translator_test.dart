@@ -150,7 +150,7 @@ void main() {
           throwsA(
             allOf(
               isA<TranslationException>(),
-              isA<LanguageNotSupportedExeption>(),
+              isA<LanguageNotSupportedException>(),
             ),
           ),
         );
@@ -175,8 +175,48 @@ void main() {
     await translator.init(outputLanguage: 'xx');
     await expectLater(
       translator.translateOrThrow('Hello'),
-      throwsA(isA<LanguageNotSupportedExeption>()),
+      throwsA(isA<LanguageNotSupportedException>()),
     );
+  });
+
+  test('the output language can be changed and cleared', () async {
+    final requests = await _init(() => _google);
+    translator.setOutputLanguage('fr');
+    await 'Hello'.translate();
+    expect(requests.single.url.queryParameters['tl'], 'fr');
+
+    for (final language in [null, 'xx']) {
+      translator
+        ..setOutputLanguage('fr')
+        ..setOutputLanguage(language);
+      expect(translator.outputLanguage, isNull);
+      expect(await 'Hello'.translate(), 'Hello');
+    }
+    expect(requests, hasLength(1));
+  });
+
+  test('the String extension passes on its options', () async {
+    final requests = await _init(() => _google);
+    String? seen;
+    final text = await 'Hello'.translate(
+      from: 'en',
+      to: 'de',
+      onTranslated: (value) => seen = value,
+    );
+    expect(text, 'Xin chào. Ứng dụng bị lỗi.');
+    expect(seen, text);
+    expect(requests.single.url.queryParameters['sl'], 'en');
+    expect(requests.single.url.queryParameters['tl'], 'de');
+  });
+
+  test('googleClient calls its own address', () async {
+    final requests = await _init(
+      () => _json(['Xin chào']),
+      service: TranslationServices.googleClient,
+    );
+    await translator.translateOrThrow('Hello');
+    expect(requests.single.url.host, 'clients5.google.com');
+    expect(requests.single.bodyFields, {'q': 'Hello'});
   });
 
   test('translate calls back with the translation', () async {

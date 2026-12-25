@@ -4,9 +4,11 @@ import '../strings/string.dart';
 class ULanguageList {
   const ULanguageList._();
 
-  /// List languages ​​supported by Google Translate (ISO-639 code)
+  /// List languages supported by Google Translate (ISO-639 code)
   /// https://cloud.google.com/translate/docs/languages
-  static final languages = {
+  ///
+  /// `auto` is for the source language only.
+  static const languages = {
     'auto': 'Auto Detect',
     'af': 'Afrikaans',
     'sq': 'Albanian',
@@ -149,6 +151,7 @@ class ULanguageList {
     'zu': 'Zulu',
   };
 
+  /// The English name of the language [code], null if it is not in the list
   static String? getLanguageName(String? code) {
     final langCode = code?.toLowerCase();
 
@@ -159,6 +162,7 @@ class ULanguageList {
     return languages[code] ?? languages[langCode];
   }
 
+  /// Whether [code] is in the list. Codes are case sensitive: `zh-CN`.
   static bool isSupportedLanguage(String? code) {
     final langCode = code?.toLowerCase();
 

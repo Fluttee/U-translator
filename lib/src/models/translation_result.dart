@@ -1,5 +1,6 @@
 /// A translated text
 class TranslationResult {
+  /// Creates a result.
   const TranslationResult({required this.text, this.from});
 
   /// The translated text

@@ -19,7 +19,7 @@ abstract class TranslationService {
   final Duration timeout;
 
   /// The endpoints for the translation service
-  TranslationEndPoints get enpoints;
+  TranslationEndPoints get endPoints;
 
   /// The query parameters, without the text
   Map<String, String> query(String from, String to);
@@ -36,8 +36,8 @@ abstract class TranslationService {
     final String to,
   ) async {
     final uri = Uri.https(
-      enpoints.baseUrl,
-      enpoints.translate,
+      endPoints.baseUrl,
+      endPoints.translate,
       query(from, to),
     );
 
