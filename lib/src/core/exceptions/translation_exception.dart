@@ -1,11 +1,13 @@
 /// Exception that is thrown when a translation fails
 class TranslationException implements Exception {
+  /// Creates an exception, usually by the package itself.
   const TranslationException({
     this.message,
     this.statusCode,
     this.cause,
   });
 
+  /// What went wrong, for logs
   final String? message;
 
   /// The HTTP status of the answer, if there was one. 429 means that the

@@ -1,9 +1,14 @@
 import 'package:flutter/widgets.dart';
 
-import '../../u_translator.dart';
+import '../u_translator.dart';
+import 'u_translator_builder.dart';
 
 /// Custom [Text] widget that translate the given [data] from [from] language to [to] language if [to] is not null.
+///
+/// It shows the original first, then the translation, see
+/// [UTranslatorBuilder].
 class UTranslatorText extends Text {
+  /// Creates a [Text] that translates its data.
   const UTranslatorText(
     super.data, {
     super.key,
@@ -24,10 +29,11 @@ class UTranslatorText extends Text {
     this.to,
   });
 
+  /// The language of the text. If null, the service finds it.
   final String? from;
-  final String? to;
 
-  UTranslator get _uTranslator => UTranslator.instance;
+  /// The language to translate to. If null, [UTranslator.outputLanguage].
+  final String? to;
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +43,13 @@ class UTranslatorText extends Text {
       return this;
     }
 
-    return FutureBuilder(
-      future: _uTranslator.translate(data, from: from, to: to),
-      builder: (_, snapshot) {
-        final translatedText = snapshot.data ?? data;
-
+    return UTranslatorBuilder(
+      text: data,
+      from: from ?? 'auto',
+      to: to,
+      onTranslatedBuilder: (_, translatedText) {
         return Text(
           translatedText,
-          key: key,
           style: style,
           strutStyle: strutStyle,
           textAlign: textAlign,

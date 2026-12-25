@@ -5,15 +5,15 @@ import 'translation_service.dart';
 /// [GoogleTranslationService] class that provides access to the Google Translation Service.
 class GoogleTranslationService extends TranslationService {
   GoogleTranslationService({
-    required TranslationEndPoints enpoints,
+    required TranslationEndPoints endPoints,
     super.client,
     super.timeout,
-  }) : _enpoints = enpoints;
+  }) : _endPoints = endPoints;
 
-  final TranslationEndPoints _enpoints;
+  final TranslationEndPoints _endPoints;
 
   @override
-  TranslationEndPoints get enpoints => _enpoints;
+  TranslationEndPoints get endPoints => _endPoints;
 
   @override
   Map<String, String> query(String from, String to) => {

@@ -1,3 +1,7 @@
+/// Translates text with the unofficial Google Translate endpoints, without
+/// an API key.
+///
+/// Start with `UTranslator.instance`.
 library u_translator;
 
 export 'src/constants/constants.dart';

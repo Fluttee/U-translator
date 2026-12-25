@@ -9,6 +9,7 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - example/
+    - build/**
 
 # Auto-generated list containing all linter rules in Dart 3.5.0
 # https://dart.dev/tools/linter-rules/all

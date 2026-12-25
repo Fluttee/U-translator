@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'constants/enums/translation_services.dart';
@@ -9,13 +10,17 @@ import 'models/translation_result.dart';
 import 'services/translation_service.dart';
 import 'services/translation_service_factory.dart';
 
+/// Called with the translated text.
 typedef OnTranslated = void Function(String);
 
 /// Singleton class that provides access to the Translation Service.
 class UTranslator {
+  /// The one [instance]
   factory UTranslator() => _instance;
   UTranslator._();
   static final UTranslator _instance = UTranslator._();
+
+  /// The one instance of this class
   static UTranslator get instance => _instance;
 
   /// The translation service to be used
@@ -24,7 +29,11 @@ class UTranslator {
 
   /// The output language used for translation in the application's lifecycle
   /// If not provided, it will not translate the text, return the original text
-  String? _outputLanguage;
+  String? get outputLanguage => _outputLanguage.value;
+
+  /// Tells when [outputLanguage] changes
+  ValueListenable<String?> get outputLanguageListenable => _outputLanguage;
+  final ValueNotifier<String?> _outputLanguage = ValueNotifier(null);
 
   /// Initialize the [UTranslator] instance
   ///
@@ -56,28 +65,26 @@ class UTranslator {
       timeout: timeout,
     );
 
-    if (ULanguageList.isSupportedLanguage(outputLanguage)) {
-      _outputLanguage = outputLanguage;
-    } else {
-      _outputLanguage = null;
+    setOutputLanguage(outputLanguage);
+    if (_outputLanguage.value == null) {
       LogUtils.printLog(
-        LanguageNotSupportedExeption(outputLanguage, isOutputLanguage: true),
+        LanguageNotSupportedException(outputLanguage, isOutputLanguage: true),
       );
     }
   }
 
   /// Set the output language used for translation in the application's lifecycle
   ///
-  /// If not provided, it will not translate the text, return the original text
+  /// If null or not supported, it will not translate the text, return the original text
+  ///
+  /// The widgets without their own output language are translated again.
   ///
   /// Example:
   /// ```dart
   /// UTranslator.instance.setOutputLanguage('fr');
   /// ```
   void setOutputLanguage(String? outputLanguage) {
-    if (ULanguageList.isSupportedLanguage(outputLanguage)) {
-      _outputLanguage = outputLanguage;
-    }
+    _outputLanguage.value = ULanguageList.normalizeCode(outputLanguage);
   }
 
   /// Translate the given [text] from [from] language to [to] language if [to] is not null.
@@ -110,15 +117,16 @@ class UTranslator {
     final String? to,
     OnTranslated? onTranslated,
   }) async {
+    final TranslationResult result;
     try {
-      final result = await translateOrThrow(text, from: from, to: to);
-      onTranslated?.call(result.text);
-      return result.text;
+      result = await translateOrThrow(text, from: from, to: to);
     } catch (e) {
       LogUtils.printLog(e);
+      return text;
     }
 
-    return text;
+    onTranslated?.call(result.text);
+    return result.text;
   }
 
   /// Like [translate], but it also tells the language of the original text,
@@ -141,17 +149,19 @@ class UTranslator {
     final String? from,
     final String? to,
   }) async {
-    final fromLanguage = from ?? StringConstant.auto;
-    final toLanguage = to ?? _outputLanguage;
+    final fromLanguage =
+        ULanguageList.normalizeCode(from ?? StringConstant.auto);
+    final toLanguage = ULanguageList.normalizeCode(to ?? _outputLanguage.value);
 
-    if (!ULanguageList.isSupportedLanguage(fromLanguage)) {
-      throw LanguageNotSupportedExeption(fromLanguage);
+    if (fromLanguage == null) {
+      throw LanguageNotSupportedException(from);
     }
 
-    if (toLanguage == null ||
-        toLanguage.toLowerCase() == StringConstant.auto ||
-        !ULanguageList.isSupportedLanguage(toLanguage)) {
-      throw LanguageNotSupportedExeption(toLanguage, isOutputLanguage: true);
+    if (toLanguage == null || toLanguage == StringConstant.auto) {
+      throw LanguageNotSupportedException(
+        to ?? _outputLanguage.value,
+        isOutputLanguage: true,
+      );
     }
 
     // Nothing to translate: do not ask the service.

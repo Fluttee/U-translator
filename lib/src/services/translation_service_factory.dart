@@ -18,13 +18,13 @@ class TranslationServiceFactory {
     switch (service) {
       case TranslationServices.googleClient:
         return GoogleClientService(
-          enpoints: GoogleClientEndPoints(),
+          endPoints: GoogleClientEndPoints(),
           client: client,
           timeout: timeout,
         );
       case TranslationServices.google:
         return GoogleTranslationService(
-          enpoints: GoogleTranslationEndPoints(),
+          endPoints: GoogleTranslationEndPoints(),
           client: client,
           timeout: timeout,
         );

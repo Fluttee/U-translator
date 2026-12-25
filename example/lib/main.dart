@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:u_translator/u_translator.dart';
 
 import 'src/configs/app_configs.dart';
-import 'src/presentation/screens/multi_paragraphs_screen.dart';
-import 'src/presentation/screens/simple_sentence_screen.dart';
+import 'src/presentation/screens/samples_screen.dart';
 import 'src/presentation/screens/translation_screen.dart';
 
 void main() async {
@@ -41,25 +40,22 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  ValueNotifier indexNotifier = ValueNotifier(0);
+  int index = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ValueListenableBuilder(
-        valueListenable: indexNotifier,
-        builder: (context, index, child) {
-          return IndexedStack(
-            index: index,
-            children: const [
-              TranslationScreen(),
-              SimpleSentenceScreen(),
-              MultiParagraphsScreen(),
-            ],
-          );
-        },
+      body: IndexedStack(
+        index: index,
+        children: const [
+          TranslationScreen(),
+          SamplesScreen(title: 'Sentence', text: kSentence),
+          SamplesScreen(title: 'Paragraphs', text: kParagraph),
+        ],
       ),
       bottomNavigationBar: BottomNavigationBar(
+        currentIndex: index,
+        onTap: (value) => setState(() => index = value),
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.translate),
@@ -74,9 +70,6 @@ class _MyHomePageState extends State<MyHomePage> {
             label: 'Paragraph',
           ),
         ],
-        onTap: (value) {
-          indexNotifier.value = value;
-        },
       ),
     );
   }
