@@ -59,6 +59,7 @@ class UTranslator {
     if (ULanguageList.isSupportedLanguage(outputLanguage)) {
       _outputLanguage = outputLanguage;
     } else {
+      _outputLanguage = null;
       LogUtils.printLog(
         LanguageNotSupportedExeption(outputLanguage, isOutputLanguage: true),
       );

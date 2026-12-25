@@ -170,6 +170,15 @@ void main() {
     });
   });
 
+  test('init with an unknown language drops the one before', () async {
+    await _init(() => _google);
+    await translator.init(outputLanguage: 'xx');
+    await expectLater(
+      translator.translateOrThrow('Hello'),
+      throwsA(isA<LanguageNotSupportedExeption>()),
+    );
+  });
+
   test('translate calls back with the translation', () async {
     await _init(() => _google);
     String? seen;
