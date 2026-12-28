@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:example/src/configs/app_configs.dart';
 import 'package:example/src/presentation/screens/samples_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows the samples in one language after the other, to record
 /// `resources/demo.gif`. See the README of the example.
