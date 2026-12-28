@@ -300,6 +300,43 @@ void main() {
       expect(_shown('Tap \uFFFC to add'), findsOneWidget);
     });
 
+    testWidgets('pieces keep what their parents give', (tester) async {
+      const icon = WidgetSpan(child: SizedBox());
+      await pump(
+        tester,
+        const UTranslatorText.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                style: big,
+                locale: Locale('en'),
+                spellOut: true,
+                children: [TextSpan(text: 'Hello'), icon],
+              ),
+            ],
+          ),
+        ),
+      );
+      google.answer(0, text: '<a i=0>Chào</a><a i=1></a>');
+      await tester.pumpAndSettle();
+      final piece = pieces(tester).single;
+      expect(piece.text, 'Chào');
+      expect(piece.locale, const Locale('en'));
+      expect(piece.spellOut, isTrue);
+
+      // visitChildren leaves out a span without a text.
+      TextStyle? around;
+      bool look(InlineSpan span) {
+        if (span is TextSpan && (span.children?.contains(icon) ?? false)) {
+          around = span.style;
+        }
+        return span.visitDirectChildren(look);
+      }
+
+      look(tester.widget<RichText>(find.byType(RichText)).text);
+      expect(around, big);
+    });
+
     testWidgets('one piece is sent without tags', (tester) async {
       await pump(
         tester,

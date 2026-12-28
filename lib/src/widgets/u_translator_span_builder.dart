@@ -15,6 +15,8 @@ typedef OnTranslatedSpanBuilder = Widget Function(
 /// The whole text is translated at once, and each piece keeps its style and
 /// its recognizer. The pieces can change places, as the other language needs.
 ///
+/// A `semanticsLabel` is not translated.
+///
 /// If the service loses a link or a widget, the original stays.
 class UTranslatorSpanBuilder extends StatelessWidget {
   /// Creates a widget that translates [span].

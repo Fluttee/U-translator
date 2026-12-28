@@ -61,6 +61,12 @@ abstract class TranslationService {
         retries: retries,
         when: (response) => !done && response.statusCode >= 500,
         whenError: (error, _) => !done && error is http.ClientException,
+        onRetry: (_, __, ___) {
+          // The timeout came during the delay: stop before the next request.
+          if (done) {
+            throw http.ClientException('No answer in time', uri);
+          }
+        },
       ).post(uri, body: {'q': text}).timeout(timeout);
     } on Exception catch (e) {
       throw TranslationException(message: 'No answer', cause: e);

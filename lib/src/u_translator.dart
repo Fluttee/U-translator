@@ -38,6 +38,9 @@ class UTranslator {
   /// map drops them: their answers are not saved.
   Map<String, Future<TranslationResult>> _pending = {};
 
+  /// The writes to the cache that are not done yet
+  final Set<Future<void>> _writes = {};
+
   /// The output language used for translation in the application's lifecycle
   /// If not provided, it will not translate the text, return the original text
   String? get outputLanguage => _outputLanguage.value;
@@ -116,6 +119,8 @@ class UTranslator {
   /// The widgets on the screen keep their text.
   Future<void> clearCache() async {
     _pending = {};
+    // A write that ends after the clear would bring its text back.
+    await Future.wait(_writes.toList());
     await _cache.clear();
   }
 
@@ -208,6 +213,19 @@ class UTranslator {
         .whenComplete(() => unawaited(pending.remove(key)));
   }
 
+  /// Saves [result]. It never throws.
+  Future<void> _write(
+    TranslationCache cache,
+    String key,
+    TranslationResult result,
+  ) async {
+    try {
+      await cache.write(key, result);
+    } catch (e) {
+      LogUtils.printLog('Cannot write the cache: $e');
+    }
+  }
+
   /// The saved translation, or a new one from the service.
   Future<TranslationResult> _load(
     String key,
@@ -231,11 +249,10 @@ class UTranslator {
     final result = await service.translate(text, fromLanguage, toLanguage);
 
     if (identical(pending, _pending)) {
-      try {
-        await cache.write(key, result);
-      } catch (e) {
-        LogUtils.printLog('Cannot write the cache: $e');
-      }
+      final write = _write(cache, key, result);
+      _writes.add(write);
+      await write;
+      _writes.remove(write);
     }
 
     LogUtils.printLog('''

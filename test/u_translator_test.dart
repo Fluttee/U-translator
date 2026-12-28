@@ -50,6 +50,17 @@ Matcher _fails({int? status, Object? cause = anything}) => throwsA(
           .having((e) => e.cause, 'cause', cause),
     );
 
+/// Each write waits until the test lets it go.
+class _SlowCache extends MemoryTranslationCache {
+  final Completer<void> gate = Completer();
+
+  @override
+  Future<void> write(String key, TranslationResult result) async {
+    await gate.future;
+    super.write(key, result);
+  }
+}
+
 class _BrokenCache implements TranslationCache {
   @override
   Future<TranslationResult?> read(String key) async => throw StateError('disk');
@@ -231,9 +242,9 @@ void main() {
         translator.translateOrThrow('Hello'),
         _fails(cause: isA<TimeoutException>()),
       );
-      // One retry was already waiting for its delay, none comes after it.
-      await Future<void>.delayed(const Duration(milliseconds: 1500));
-      expect(requests.length, lessThanOrEqualTo(2));
+      // The first retry was waiting for its delay of 500 ms.
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      expect(requests, hasLength(1));
     });
   });
 
@@ -298,6 +309,19 @@ void main() {
       await translator.clearCache();
       await translator.translateOrThrow('Hello');
       expect(requests, hasLength(3));
+    });
+
+    test('clearCache waits for a write', () async {
+      final cache = _SlowCache();
+      final requests = await _init(() => _google, cache: cache);
+      final waiting = translator.translateOrThrow('Hello');
+      await pumpEventQueue();
+      final cleared = translator.clearCache();
+      cache.gate.complete();
+      await Future.wait([waiting, cleared]);
+
+      await translator.translateOrThrow('Hello');
+      expect(requests, hasLength(2));
     });
 
     test('memory keeps the last used texts', () {

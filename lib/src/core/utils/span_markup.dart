@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 class SpanMarkup {
   /// Reads the pieces of [span].
   SpanMarkup(this.span) {
-    _collect(span, null);
+    _collect(span, null, null, null);
     text = _write();
   }
 
@@ -24,23 +24,41 @@ class SpanMarkup {
   /// no children, or another span, such as a [WidgetSpan].
   final List<InlineSpan> _pieces = [];
 
-  void _collect(InlineSpan span, TextStyle? parentStyle) {
+  /// The style around each piece that is not a [TextSpan]: it sets the
+  /// place and the scale of a widget.
+  final Map<int, TextStyle?> _stylesAround = {};
+
+  void _collect(
+    InlineSpan span,
+    TextStyle? parentStyle,
+    Locale? parentLocale,
+    bool? parentSpellOut,
+  ) {
     if (span is! TextSpan) {
+      _stylesAround[_pieces.length] = parentStyle;
       _pieces.add(span);
       return;
     }
 
     final style = parentStyle?.merge(span.style) ?? span.style;
+    final locale = span.locale ?? parentLocale;
+    final spellOut = span.spellOut ?? parentSpellOut;
     final text = span.text;
     if (text != null && text.isNotEmpty) {
-      _pieces.add(_copy(span, text, style));
+      _pieces.add(_copy(span, text, style, locale, spellOut));
     }
     for (final child in span.children ?? const <InlineSpan>[]) {
-      _collect(child, style);
+      _collect(child, style, locale, spellOut);
     }
   }
 
-  static TextSpan _copy(TextSpan span, String text, TextStyle? style) =>
+  static TextSpan _copy(
+    TextSpan span,
+    String text,
+    TextStyle? style,
+    Locale? locale,
+    bool? spellOut,
+  ) =>
       TextSpan(
         text: text,
         style: style,
@@ -49,9 +67,12 @@ class SpanMarkup {
         onEnter: span.onEnter,
         onExit: span.onExit,
         semanticsLabel: span.semanticsLabel,
-        locale: span.locale,
-        spellOut: span.spellOut,
+        locale: locale,
+        spellOut: spellOut,
       );
+
+  static TextSpan _translated(TextSpan piece, String text) =>
+      _copy(piece, text, piece.style, piece.locale, piece.spellOut);
 
   String _write() {
     final texts = _pieces.whereType<TextSpan>().map((piece) => piece.text!);
@@ -82,7 +103,7 @@ class SpanMarkup {
   InlineSpan? read(String answer) {
     if (_pieces.length == 1) {
       final piece = _pieces.single as TextSpan;
-      return _copy(piece, answer, piece.style);
+      return _translated(piece, answer);
     }
 
     final children = <InlineSpan>[];
@@ -111,7 +132,7 @@ class SpanMarkup {
       final piece = _pieces[index];
       if (piece is TextSpan) {
         if (text.isNotEmpty) {
-          children.add(_copy(piece, text, piece.style));
+          children.add(_translated(piece, text));
           if (text.trim().isNotEmpty) {
             found.add(index);
           }
@@ -121,7 +142,9 @@ class SpanMarkup {
         if (!found.add(index)) {
           return null;
         }
-        children.add(piece);
+        children.add(
+          TextSpan(style: _stylesAround[index], children: [piece]),
+        );
         addText(text);
       }
     }
