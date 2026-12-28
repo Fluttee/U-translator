@@ -12,7 +12,8 @@ Translate text in Flutter with Google Translate, free and without an API key.
 
 - One call to translate, the source language is found for you
 - Errors you can handle: status code, timeout, no network
-- `UTranslatorText`, `UTranslatorBuilder`, and `translate()` on `String` and `Text`
+- `UTranslatorText`, `UTranslatorBuilder`, and `translate()` on `String`, `Text` and `RichText`
+- `Text.rich` with styles, links and icons
 - Long texts
 - Android, iOS, web, macOS, Windows, Linux
 
@@ -25,7 +26,7 @@ Translate text in Flutter with Google Translate, free and without an API key.
 | Yandex | Planned |
 | AI and ML services | Planned |
 
-`Text.rich` is planned too, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
+More is planned, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
 
 ## Install
 
@@ -75,6 +76,22 @@ UTranslatorBuilder(
   onTranslatedBuilder: (context, translatedText) => Text(translatedText),
 )
 ```
+
+### Rich text
+
+```dart
+Text.rich(
+  TextSpan(
+    text: 'Please read the ',
+    children: [
+      TextSpan(text: 'terms', style: bold, recognizer: onTapTerms),
+      const TextSpan(text: ' first.'),
+    ],
+  ),
+).translate(to: 'fr')
+```
+
+`UTranslatorText.rich`, `RichText(...).translate()` and `UTranslatorSpanBuilder` do the same. The whole sentence is translated at once, and each piece keeps its style and its link. If Google loses a link or a widget, the original stays.
 
 ### One language for the whole app
 

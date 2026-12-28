@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -27,17 +28,17 @@ class _Google {
         }),
       );
 
-  /// Answers request [index] with `<language>:<text>`, or refuses it.
-  void answer(int index, {int status = 200}) {
+  /// Answers request [index] with [text] or `<language>:<text>`, or refuses it.
+  void answer(int index, {int status = 200, String? text}) {
     final request = requests[index];
     final body = jsonEncode([
       [
-        ['${request.to}:${request.text}', request.text],
+        [text ?? '${request.to}:${request.text}', request.text],
       ],
       null,
       'en',
     ]);
-    request.done.complete(http.Response(body, status));
+    request.done.complete(http.Response.bytes(utf8.encode(body), status));
   }
 }
 
@@ -199,8 +200,147 @@ void main() {
     expect(text.semanticsLabel, 'Greeting');
   });
 
-  test('Text.rich comes back as it is', () {
-    const rich = Text.rich(TextSpan(text: 'Hello'));
-    expect(rich.translate(to: 'fr'), same(rich));
+  group('spans', () {
+    const bold = TextStyle(fontWeight: FontWeight.bold);
+    const big = TextStyle(fontSize: 30);
+
+    /// The pieces with a text on the screen
+    List<TextSpan> pieces(WidgetTester tester) {
+      final result = <TextSpan>[];
+      tester.widget<RichText>(find.byType(RichText).first).text.visitChildren(
+        (span) {
+          if (span is TextSpan && span.text != null) {
+            result.add(span);
+          }
+          return true;
+        },
+      );
+      return result;
+    }
+
+    TextSpan terms(GestureRecognizer link) => TextSpan(
+          style: big,
+          children: [
+            const TextSpan(text: 'Read '),
+            TextSpan(text: 'A & B', style: bold, recognizer: link),
+            const TextSpan(text: ' now'),
+          ],
+        );
+
+    testWidgets('the pieces move and keep their look', (tester) async {
+      final link = TapGestureRecognizer();
+      addTearDown(link.dispose);
+      await pump(tester, Text.rich(terms(link)).translate(to: 'fr'));
+      expect(_shown('Read A & B now'), findsOneWidget);
+      expect(
+        google.requests.single.text,
+        '<a i=0>Read </a><a i=1>A &amp; B</a><a i=2> now</a>',
+      );
+
+      google.answer(0, text: '<a i=1>A & B</a> <a i=2>x</a><a i=0>y</a>');
+      await tester.pumpAndSettle();
+      expect(_shown('A & B xy'), findsOneWidget);
+      final first = pieces(tester).first;
+      expect(first.recognizer, link);
+      expect(first.style, big.merge(bold));
+    });
+
+    testWidgets('a new recognizer does not ask again', (tester) async {
+      final one = TapGestureRecognizer();
+      final two = TapGestureRecognizer();
+      addTearDown(one.dispose);
+      addTearDown(two.dispose);
+      await pump(tester, UTranslatorText.rich(terms(one)));
+      google.answer(0, text: '<a i=0>x</a><a i=1>link</a>');
+      await tester.pumpAndSettle();
+      await pump(tester, UTranslatorText.rich(terms(two)));
+      expect(_shown('xlink'), findsOneWidget);
+      expect(pieces(tester).last.recognizer, two);
+      expect(google.requests, hasLength(1));
+    });
+
+    testWidgets('a broken answer keeps the original', (tester) async {
+      final link = TapGestureRecognizer();
+      addTearDown(link.dispose);
+      for (final (index, answer) in [
+        '<a i=0>x</a><a i=1></a><a i=2>y</a>',
+        '<a i=0>x</a><a i=2>y</a>',
+        '<a i=0>x</a><a của i=1>y</a><a i=2>z</a>',
+        '<a i=0>x</a><a i=1>y</a><a i=9>z</a>',
+        '<a i=0>x</a><a i=1>y</a><a i=2>z',
+        'x y z',
+      ].indexed) {
+        await UTranslator.instance.clearCache();
+        await pump(
+          tester,
+          UTranslatorText.rich(terms(link), key: ValueKey(index)),
+        );
+        google.answer(index, text: answer);
+        await tester.pumpAndSettle();
+        expect(_shown('Read A & B now'), findsOneWidget, reason: answer);
+      }
+    });
+
+    testWidgets('a widget stays in the text, once', (tester) async {
+      const icon = SizedBox(width: 8, height: 8, key: Key('icon'));
+      const span = TextSpan(
+        text: 'Tap ',
+        children: [WidgetSpan(child: icon), TextSpan(text: ' to add')],
+      );
+      await pump(tester, const UTranslatorText.rich(span));
+      google.answer(0, text: '<a i=2>Add: </a><a i=1></a><a i=0> tap</a>');
+      await tester.pumpAndSettle();
+      expect(_shown('Add: \uFFFC tap'), findsOneWidget);
+      expect(find.byKey(const Key('icon')), findsOneWidget);
+
+      await UTranslator.instance.clearCache();
+      await pump(tester, const UTranslatorText.rich(span, to: 'fr'));
+      google.answer(1, text: '<a i=1></a><a i=0>x</a><a i=1></a>');
+      await tester.pumpAndSettle();
+      expect(_shown('Tap \uFFFC to add'), findsOneWidget);
+    });
+
+    testWidgets('one piece is sent without tags', (tester) async {
+      await pump(
+        tester,
+        const Text.rich(
+          TextSpan(style: big, children: [TextSpan(text: 'a < b')]),
+        ).translate(),
+      );
+      expect(google.requests.single.text, 'a < b');
+      google.answer(0);
+      await tester.pumpAndSettle();
+      expect(_shown('vi:a < b'), findsOneWidget);
+      expect(pieces(tester).single.style, big);
+    });
+
+    testWidgets('no text, no request', (tester) async {
+      await pump(
+        tester,
+        const UTranslatorText.rich(
+          TextSpan(text: ' ', children: [WidgetSpan(child: SizedBox())]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(google.requests, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('RichText.translate keeps the look', (tester) async {
+      await pump(
+        tester,
+        RichText(
+          text: const TextSpan(text: 'Hello', style: big),
+          maxLines: 2,
+          textAlign: TextAlign.end,
+        ).translate(to: 'fr'),
+      );
+      google.answer(0);
+      await tester.pumpAndSettle();
+      expect(_shown('fr:Hello'), findsOneWidget);
+      final text = tester.widget<RichText>(find.byType(RichText));
+      expect(text.maxLines, 2);
+      expect(text.textAlign, TextAlign.end);
+    });
   });
 }
