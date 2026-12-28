@@ -24,11 +24,13 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 
 ## 0.3.0: when Google refuses
 
-- [ ] **Ask the other Google address once?** To decide. Proposed: only when the app asks for it, with `fallbackService` in `init`, off by default.
+- [ ] **`fallbackService` in `init`: ask the other Google address once.** For later, agreed on 2026-12-29. Off by default (null), the app names the service to ask.
   - For: the block is per address. Seen on 2026-12-26: 0 of 30 calls passed on `translate.googleapis.com`, 30 of 30 on `clients5.google.com`. Seen again on 2026-12-29, as a 302.
   - Against: the second address can translate worse, and `service` is the choice of the app.
   - When: any status but 200 and 5xx, or a 200 that is not JSON. Not for a timeout. On the web a refusal can look like no network.
   - Remember a refusal for 5 minutes, so each text does not ask the blocked address first.
+  - Start in `UTranslator` (`lib/src/u_translator.dart`: `init`, the cache key) and `TranslationService`.
+  - Tests: one more call after a 302, 429 or a page that is not JSON, none after a 500 or a timeout; nothing changes when it is null; two widgets with the same text share the call.
   - One timeout for both calls. If both fail, throw the error of the first one. Keep each answer in the cache under the service that gave it.
 
 ## Later: pronunciation
@@ -46,4 +48,6 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 - [x] Check the pub.dev score of 0.1.0: 160/160 on 2026-12-28.
 - [x] Verified publisher: no, decided on 2026-12-28. A package moved to a publisher cannot go back to a personal account.
 - [ ] Try the package on Windows and Linux. The example has a project for both since 2026-12-28, made on a Mac: never built or run yet.
+- [ ] Look at the example on the web: 0.2.0 was only built for it, not opened.
+- [ ] Example in landscape on a small phone (Pixel 7a): the bottom bar covers part of the input box.
 - [x] Move the example to `package:material_ui`. It needs Flutter 3.47, the package itself still works from 3.24.
