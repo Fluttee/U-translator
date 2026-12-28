@@ -11,9 +11,6 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 - [x] **Clear the cache.** Comes with the cache.
 - [x] **Retry when it fails.** Only for no network and 5xx, with a growing delay. The timeout covers all the tries, so a timeout is not tried again.
   - Not for 429: asking the same address again makes it worse.
-- [ ] **When Google refuses, ask the other Google address once?** To decide.
-  - For: the block is per address. Seen on 2026-12-26: 0 of 30 calls passed on `translate.googleapis.com`, 30 of 30 on `clients5.google.com`. A block can be a 302 too, not only a 429.
-  - Against: the second address can translate worse.
 
 ## 0.2.0: rich text
 
@@ -24,6 +21,15 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
   - Checked on 2026-12-28, both addresses: numbered tags (`<a i=0>`) come back in the order of the new language, empty ones for widgets too. `&lt;` and `&amp;` come back as `<` and `&`.
   - Checked on 2026-12-29: 3 sentences in 12 languages, 35 of 36 could be read. The other one had a closing tag twice, which is read now.
   - Google can break a tag (seen with 26 one-word spans) or empty one (English to German). Then the original stays if a link or a widget is lost.
+
+## 0.3.0: when Google refuses
+
+- [ ] **Ask the other Google address once?** To decide. Proposed: only when the app asks for it, with `fallbackService` in `init`, off by default.
+  - For: the block is per address. Seen on 2026-12-26: 0 of 30 calls passed on `translate.googleapis.com`, 30 of 30 on `clients5.google.com`. Seen again on 2026-12-29, as a 302.
+  - Against: the second address can translate worse, and `service` is the choice of the app.
+  - When: any status but 200 and 5xx, or a 200 that is not JSON. Not for a timeout. On the web a refusal can look like no network.
+  - Remember a refusal for 5 minutes, so each text does not ask the blocked address first.
+  - One timeout for both calls. If both fail, throw the error of the first one. Keep each answer in the cache under the service that gave it.
 
 ## Later: pronunciation
 
