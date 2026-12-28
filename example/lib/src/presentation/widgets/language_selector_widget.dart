@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:u_translator/u_translator.dart';
 
 class LanguageSelectorWidget extends StatelessWidget {
@@ -37,10 +37,7 @@ class LanguageSelectorWidget extends StatelessWidget {
               onSelected: onSelected,
             ),
             const SizedBox(width: 8),
-            ElevatedButton(
-              onPressed: onReset,
-              child: const Text('Reset'),
-            ),
+            ElevatedButton(onPressed: onReset, child: const Text('Reset')),
           ],
         ),
       ),

@@ -12,7 +12,8 @@ Translate text in Flutter with Google Translate, free and without an API key.
 
 - One call to translate, the source language is found for you
 - Errors you can handle: status code, timeout, no network
-- `UTranslatorText`, `UTranslatorBuilder`, and `translate()` on `String` and `Text`
+- `UTranslatorText`, `UTranslatorBuilder`, and `translate()` on `String`, `Text` and `RichText`
+- `Text.rich` with styles, links and icons
 - Long texts
 - Android, iOS, web, macOS, Windows, Linux
 
@@ -25,7 +26,7 @@ Translate text in Flutter with Google Translate, free and without an API key.
 | Yandex | Planned |
 | AI and ML services | Planned |
 
-Cache, retry and `Text.rich` are planned too, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
+More is planned, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
 
 ## Install
 
@@ -56,13 +57,13 @@ try {
   );
   print('${result.from}: ${result.text}'); // en: Bonjour le monde!
 } on TranslationException catch (e) {
-  print(e.statusCode); // 429: Google refuses this IP address for now
+  print(e.statusCode); // 429 or 302: Google refuses this IP address for now
 }
 ```
 
 ### Widgets
 
-They show the original first, then the translation. A rebuild does not translate again, a change of the text or the language does. A widget that is removed and created again, like in a long list, asks Google again.
+They show the original first, then the translation. A rebuild does not translate again, a change of the text or the language does.
 
 ```dart
 UTranslatorText('Hello, World!', to: 'fr', style: style)
@@ -75,6 +76,22 @@ UTranslatorBuilder(
   onTranslatedBuilder: (context, translatedText) => Text(translatedText),
 )
 ```
+
+### Rich text
+
+```dart
+Text.rich(
+  TextSpan(
+    text: 'Please read the ',
+    children: [
+      TextSpan(text: 'terms', style: bold, recognizer: onTapTerms),
+      const TextSpan(text: ' first.'),
+    ],
+  ),
+).translate(to: 'fr')
+```
+
+`UTranslatorText.rich`, `RichText(...).translate()` and `UTranslatorSpanBuilder` do the same. The whole sentence is translated at once, and each piece keeps its style and its link. If Google loses a link or a widget, the original stays.
 
 ### One language for the whole app
 
@@ -91,13 +108,31 @@ UTranslatorText('Hello, World!')
 | Option | Default | |
 |:--|:--|:--|
 | `service` | `TranslationServices.google` | `googleClient` uses another Google address |
-| `timeout` | 15 seconds | How long to wait for an answer |
+| `timeout` | 15 seconds | How long to wait for an answer, with the retries |
+| `retries` | 2 | Asks again when there is no network or Google is down (5xx), never on 429 |
 | `enableLogging` | `false` | Prints the texts, in debug mode only |
 | `client` | | Your own `http.Client` |
+| `cache` | `MemoryTranslationCache()` | Where the translations are kept |
 
 `UTranslator.instance.setOutputLanguage('vi')` changes the language later. Widgets without `to` are translated again.
 
 The language codes are in `ULanguageList.languages`, more than 240 languages. Capitals do not matter, and `zh_CN` works like `zh-CN`.
+
+### Cache
+
+The last 500 texts are kept in memory until the app closes, so the same text is asked once.
+
+```dart
+await UTranslator.instance.clearCache();
+
+// Keep more, or 0 to keep nothing
+await UTranslator.instance.init(
+  outputLanguage: 'fr',
+  cache: MemoryTranslationCache(maxEntries: 2000),
+);
+```
+
+To keep them on disk, implement `TranslationCache` (`read`, `write`, `clear`) with the storage of your app.
 
 ### In your tests
 
@@ -115,9 +150,9 @@ await UTranslator.instance.init(
 
 ## Good to know
 
-- Call it from the user's device. Google answers 429 to many server addresses.
+- Call it from the user's device. Google refuses many server addresses, and a device that asks too much, with 429 or 302.
 - The text goes to Google. Say so in your privacy policy, and do not send secrets.
-- Nothing is saved: keep the translations you want to show again.
+- Nothing is saved on disk, unless you give it your own `TranslationCache`.
 - Do not translate a whole app with it. Use [Flutter localizations](https://docs.flutter.dev/ui/internationalization) for your own texts, and this for what your users write.
 
 ## Issues

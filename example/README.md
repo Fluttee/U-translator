@@ -8,7 +8,7 @@ cd example
 flutter run
 ```
 
-The platform folders are made for Flutter 3.50. An older Flutter may not build them.
+The example needs Flutter 3.47 or newer. The platform folders are made for Flutter 3.50.
 
 ## Record resources/demo.gif
 

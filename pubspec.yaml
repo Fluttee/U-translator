@@ -1,6 +1,6 @@
 name: u_translator
 description: "Translate text with Google Translate, free and without an API key. Widgets, extensions and a simple API. Unofficial."
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/Fluttee/U-translator
 repository: https://github.com/Fluttee/U-translator
 issue_tracker: https://github.com/Fluttee/U-translator/issues

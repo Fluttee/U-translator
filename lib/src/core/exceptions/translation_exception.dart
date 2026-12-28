@@ -10,8 +10,8 @@ class TranslationException implements Exception {
   /// What went wrong, for logs
   final String? message;
 
-  /// The HTTP status of the answer, if there was one. 429 means that the
-  /// service refuses this IP address for now.
+  /// The HTTP status of the answer, if there was one. 429 or 302 means that
+  /// the service refuses this IP address for now.
   final int? statusCode;
 
   /// The error behind this one, such as a timeout or no network

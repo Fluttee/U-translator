@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:async/async.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:u_translator/u_translator.dart';
 
 import '../../configs/app_configs.dart';
@@ -19,8 +19,9 @@ class TranslationScreen extends StatefulWidget {
 class _TranslationScreenState extends State<TranslationScreen> {
   final ValueNotifier<String?> inputLanguageNotifier = ValueNotifier('auto');
 
-  final ValueNotifier<String?> outputLanguageNotifier =
-      ValueNotifier(kOutputLanguage);
+  final ValueNotifier<String?> outputLanguageNotifier = ValueNotifier(
+    kOutputLanguage,
+  );
 
   final TextEditingController inputController = TextEditingController();
   final TextEditingController outputController = TextEditingController();
@@ -156,10 +157,8 @@ class _TranslationScreenState extends State<TranslationScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 '* Debounce Time: ${debounceTime.inMilliseconds}ms',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 10,
-                      fontStyle: FontStyle.italic,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(fontSize: 10, fontStyle: FontStyle.italic),
               ),
             ),
             const SizedBox(height: 20),
