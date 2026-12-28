@@ -12,7 +12,7 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 - [x] **Retry when it fails.** Only for no network and 5xx, with a growing delay. The timeout covers all the tries, so a timeout is not tried again.
   - Not for 429, and no try on the other Google address: asking again makes it worse.
 
-## 0.3.0: rich text
+## 0.2.0: rich text
 
 - [x] `Text.rich` widget and extension.
 - [x] `RichText` extension, and `UTranslatorSpanBuilder` for any other widget.
