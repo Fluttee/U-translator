@@ -267,7 +267,8 @@ void main() {
         '<a i=0>x</a><a i=2>y</a>',
         '<a i=0>x</a><a của i=1>y</a><a i=2>z</a>',
         '<a i=0>x</a><a i=1>y</a><a i=9>z</a>',
-        '<a i=0>x</a><a i=1>y</a><a i=2>z',
+        '<a i=0>x</a><a i=1>y</a><a i=2>z</a',
+        '<a i=0>x</a><a i=1>y<a i=2>z</a>',
         'x y z',
       ].indexed) {
         await UTranslator.instance.clearCache();
@@ -279,6 +280,16 @@ void main() {
         await tester.pumpAndSettle();
         expect(_shown('Read A & B now'), findsOneWidget, reason: answer);
       }
+    });
+
+    testWidgets('a closing tag can be missing at the end or twice',
+        (tester) async {
+      final link = TapGestureRecognizer();
+      addTearDown(link.dispose);
+      await pump(tester, UTranslatorText.rich(terms(link)));
+      google.answer(0, text: '<a i=1>x</a></a><a i=0>y</a><a i=2>z');
+      await tester.pumpAndSettle();
+      expect(_shown('xyz'), findsOneWidget);
     });
 
     testWidgets('a widget stays in the text, once', (tester) async {

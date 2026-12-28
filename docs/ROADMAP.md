@@ -22,6 +22,7 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
   - The problem: a sentence cut into spans loses its meaning when each span is translated alone, and the styles are lost when it is translated whole.
   - Checked on 2026-12-26: both addresses keep `<b>` and `<a href>` around the right words (one sentence, English to French and Vietnamese). So send the whole text with tags.
   - Checked on 2026-12-28, both addresses: numbered tags (`<a i=0>`) come back in the order of the new language, empty ones for widgets too. `&lt;` and `&amp;` come back as `<` and `&`.
+  - Checked on 2026-12-29: 3 sentences in 12 languages, 35 of 36 could be read. The other one had a closing tag twice, which is read now.
   - Google can break a tag (seen with 26 one-word spans) or empty one (English to German). Then the original stays if a link or a widget is lost.
 
 ## Later: pronunciation

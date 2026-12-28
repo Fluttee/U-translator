@@ -11,7 +11,8 @@ class SpanMarkup {
     text = _write();
   }
 
-  static final _piece = RegExp(r'<a i=(\d+)>(.*?)</a>', dotAll: true);
+  /// Google sometimes leaves out the last closing tag, or writes one twice.
+  static final _piece = RegExp(r'<a i=(\d+)>(.*?)(?:</a>|$)', dotAll: true);
   static final _anyTag = RegExp(r'<\s*/?\s*a\b', caseSensitive: false);
 
   /// The original
@@ -117,7 +118,7 @@ class SpanMarkup {
 
     var end = 0;
     for (final match in _piece.allMatches(answer)) {
-      final between = answer.substring(end, match.start);
+      final between = answer.substring(end, match.start).replaceAll('</a>', '');
       final index = int.parse(match[1]!);
       final text = match[2]!;
       end = match.end;
@@ -149,7 +150,7 @@ class SpanMarkup {
       }
     }
 
-    final rest = answer.substring(end);
+    final rest = answer.substring(end).replaceAll('</a>', '');
     if (rest.contains(_anyTag)) {
       return null;
     }
