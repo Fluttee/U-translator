@@ -35,5 +35,5 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 
 - [x] Check the pub.dev score of 0.1.0: 160/160 on 2026-12-28.
 - [x] Verified publisher: no, decided on 2026-12-28. A package moved to a publisher cannot go back to a personal account.
-- [ ] Try the package on Windows and Linux. The example has no project for them.
+- [ ] Try the package on Windows and Linux. The example has a project for both since 2026-12-28, made on a Mac: never built or run yet.
 - [x] Move the example to `package:material_ui`. It needs Flutter 3.47, the package itself still works from 3.24.
