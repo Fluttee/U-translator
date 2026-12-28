@@ -57,7 +57,7 @@ try {
   );
   print('${result.from}: ${result.text}'); // en: Bonjour le monde!
 } on TranslationException catch (e) {
-  print(e.statusCode); // 429: Google refuses this IP address for now
+  print(e.statusCode); // 429 or 302: Google refuses this IP address for now
 }
 ```
 
@@ -150,7 +150,7 @@ await UTranslator.instance.init(
 
 ## Good to know
 
-- Call it from the user's device. Google answers 429 to many server addresses.
+- Call it from the user's device. Google refuses many server addresses, and a device that asks too much, with 429 or 302.
 - The text goes to Google. Say so in your privacy policy, and do not send secrets.
 - Nothing is saved on disk, unless you give it your own `TranslationCache`.
 - Do not translate a whole app with it. Use [Flutter localizations](https://docs.flutter.dev/ui/internationalization) for your own texts, and this for what your users write.
