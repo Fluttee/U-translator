@@ -14,6 +14,7 @@ class TranslationServiceFactory {
     TranslationServices service, {
     http.Client? client,
     Duration timeout = TranslationService.defaultTimeout,
+    int retries = TranslationService.defaultRetries,
   }) {
     switch (service) {
       case TranslationServices.googleClient:
@@ -21,12 +22,14 @@ class TranslationServiceFactory {
           endPoints: GoogleClientEndPoints(),
           client: client,
           timeout: timeout,
+          retries: retries,
         );
       case TranslationServices.google:
         return GoogleTranslationService(
           endPoints: GoogleTranslationEndPoints(),
           client: client,
           timeout: timeout,
+          retries: retries,
         );
     }
   }

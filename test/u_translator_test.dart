@@ -26,12 +26,14 @@ Future<List<http.Request>> _init(
   FutureOr<http.Response> Function() answer, {
   TranslationServices service = TranslationServices.google,
   Duration timeout = const Duration(seconds: 5),
+  int retries = 0,
 }) async {
   final requests = <http.Request>[];
   await UTranslator.instance.init(
     service: service,
     outputLanguage: 'vi',
     timeout: timeout,
+    retries: retries,
     client: MockClient((request) async {
       requests.add(request);
       return answer();
@@ -167,6 +169,57 @@ void main() {
       );
       expect(text, 'Hello');
       expect(called, isFalse);
+    });
+  });
+
+  group('retries', () {
+    test('no network, then 503, then an answer', () async {
+      var count = 0;
+      final requests = await _init(
+        () => switch (count++) {
+          0 => throw http.ClientException('offline'),
+          1 => _json(null, 503),
+          _ => _google,
+        },
+        retries: 2,
+      );
+      final result = await translator.translateOrThrow('Hello');
+      expect(result.from, 'en');
+      expect(requests, hasLength(3));
+      expect(requests.last.bodyFields, {'q': 'Hello'});
+    });
+
+    test('gives up with the last failure', () async {
+      final requests = await _init(() => _json(null, 500), retries: 1);
+      await expectLater(
+        translator.translateOrThrow('Hello'),
+        _fails(status: 500),
+      );
+      expect(requests, hasLength(2));
+    });
+
+    test('never on 429', () async {
+      final requests = await _init(() => _json(null, 429), retries: 2);
+      await expectLater(
+        translator.translateOrThrow('Hello'),
+        _fails(status: 429),
+      );
+      expect(requests, hasLength(1));
+    });
+
+    test('stops at the timeout', () async {
+      final requests = await _init(
+        () => throw http.ClientException('offline'),
+        timeout: const Duration(milliseconds: 100),
+        retries: 5,
+      );
+      await expectLater(
+        translator.translateOrThrow('Hello'),
+        _fails(cause: isA<TimeoutException>()),
+      );
+      // One retry was already waiting for its delay, none comes after it.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      expect(requests.length, lessThanOrEqualTo(2));
     });
   });
 

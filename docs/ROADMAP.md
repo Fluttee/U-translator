@@ -9,8 +9,8 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
   - Two widgets with the same text at the same time should share one request.
   - Saving on disk: leave the storage to the app through a small interface, no database in this package.
 - [ ] **Clear the cache.** Comes with the cache.
-- [ ] **Retry when it fails.** Only for no network, a timeout and 5xx, with a growing delay. Not for 429: asking again makes it worse.
-  - To decide: on 429, try the other Google address once?
+- [x] **Retry when it fails.** Only for no network and 5xx, with a growing delay. The timeout covers all the tries, so a timeout is not tried again.
+  - Not for 429, and no try on the other Google address: asking again makes it worse.
 
 ## 0.3.0: rich text
 

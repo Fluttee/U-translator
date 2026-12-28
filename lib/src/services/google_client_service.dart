@@ -8,6 +8,7 @@ class GoogleClientService extends TranslationService {
     required TranslationEndPoints endPoints,
     super.client,
     super.timeout,
+    super.retries,
   }) : _endPoints = endPoints;
 
   final TranslationEndPoints _endPoints;

@@ -47,7 +47,11 @@ class UTranslator {
   /// [enableLogging] Whether to enable logging to show details error messages, default is false.
   /// The log has the original and the translated text, in debug mode only.
   ///
-  /// [timeout] How long to wait for an answer, default is 15 seconds
+  /// [timeout] How long to wait for an answer, default is 15 seconds. The
+  /// retries are in this time.
+  ///
+  /// [retries] How many times to ask again when there is no network or the
+  /// service is down (5xx), default is 2. Use 0 to never ask again.
   ///
   /// [client] Sends the requests, for example a `MockClient` in tests
   Future<void> init({
@@ -55,14 +59,17 @@ class UTranslator {
     required String outputLanguage,
     final bool enableLogging = false,
     final Duration timeout = TranslationService.defaultTimeout,
+    final int retries = TranslationService.defaultRetries,
     final http.Client? client,
   }) async {
+    RangeError.checkNotNegative(retries, 'retries');
     LogUtils.enableLogging = enableLogging;
 
     _translationService = TranslationServiceFactory.create(
       service,
       client: client,
       timeout: timeout,
+      retries: retries,
     );
 
     setOutputLanguage(outputLanguage);

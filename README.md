@@ -25,7 +25,7 @@ Translate text in Flutter with Google Translate, free and without an API key.
 | Yandex | Planned |
 | AI and ML services | Planned |
 
-Cache, retry and `Text.rich` are planned too, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
+Cache and `Text.rich` are planned too, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
 
 ## Install
 
@@ -91,7 +91,8 @@ UTranslatorText('Hello, World!')
 | Option | Default | |
 |:--|:--|:--|
 | `service` | `TranslationServices.google` | `googleClient` uses another Google address |
-| `timeout` | 15 seconds | How long to wait for an answer |
+| `timeout` | 15 seconds | How long to wait for an answer, with the retries |
+| `retries` | 2 | Asks again when there is no network or Google is down (5xx), never on 429 |
 | `enableLogging` | `false` | Prints the texts, in debug mode only |
 | `client` | | Your own `http.Client` |
 

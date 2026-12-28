@@ -1,3 +1,7 @@
+## 0.2.0
+
+* It asks again, two times, when there is no network or Google is down (5xx). Change it with `retries` in `init`.
+
 ## 0.1.0
 
 First version on pub.dev.
