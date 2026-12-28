@@ -1,5 +1,7 @@
 ## 0.2.0
 
+* The last 500 texts are kept in memory, and the same text at the same time is asked once. `UTranslator.instance.clearCache()` forgets them.
+* `cache` in `init`: keep more or fewer texts, or save them on disk with your own `TranslationCache`.
 * It asks again, two times, when there is no network or Google is down (5xx). Change it with `retries` in `init`.
 
 ## 0.1.0

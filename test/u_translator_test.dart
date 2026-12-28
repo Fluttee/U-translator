@@ -27,6 +27,7 @@ Future<List<http.Request>> _init(
   TranslationServices service = TranslationServices.google,
   Duration timeout = const Duration(seconds: 5),
   int retries = 0,
+  TranslationCache? cache,
 }) async {
   final requests = <http.Request>[];
   await UTranslator.instance.init(
@@ -34,6 +35,7 @@ Future<List<http.Request>> _init(
     outputLanguage: 'vi',
     timeout: timeout,
     retries: retries,
+    cache: cache,
     client: MockClient((request) async {
       requests.add(request);
       return answer();
@@ -47,6 +49,18 @@ Matcher _fails({int? status, Object? cause = anything}) => throwsA(
           .having((e) => e.statusCode, 'statusCode', status)
           .having((e) => e.cause, 'cause', cause),
     );
+
+class _BrokenCache implements TranslationCache {
+  @override
+  Future<TranslationResult?> read(String key) async => throw StateError('disk');
+
+  @override
+  Future<void> write(String key, TranslationResult result) async =>
+      throw StateError('disk');
+
+  @override
+  Future<void> clear() async {}
+}
 
 void main() {
   final translator = UTranslator.instance;
@@ -220,6 +234,90 @@ void main() {
       // One retry was already waiting for its delay, none comes after it.
       await Future<void>.delayed(const Duration(milliseconds: 1500));
       expect(requests.length, lessThanOrEqualTo(2));
+    });
+  });
+
+  group('cache', () {
+    test('the same text is asked once', () async {
+      final requests = await _init(() => _google);
+      final first = await translator.translateOrThrow('Hello');
+      final second = await translator.translateOrThrow('Hello');
+      expect(second.text, first.text);
+      expect(second.from, 'en');
+      expect(requests, hasLength(1));
+
+      await translator.translateOrThrow('Hello', to: 'fr');
+      await translator.translateOrThrow('Hello', from: 'en');
+      await translator.translateOrThrow('Bye');
+      expect(requests, hasLength(4));
+    });
+
+    test('the same text at the same time shares one request', () async {
+      final requests = await _init(() => _google);
+      final texts = await Future.wait([
+        translator.translate('Hello'),
+        translator.translate('Hello'),
+      ]);
+      expect(texts.toSet(), {'Xin chào. Ứng dụng bị lỗi.'});
+      expect(requests, hasLength(1));
+    });
+
+    test('a failure is shared but not kept', () async {
+      var status = 500;
+      final requests = await _init(
+        () => status == 200 ? _google : _json(null, status),
+      );
+      await Future.wait([
+        expectLater(translator.translateOrThrow('Hello'), _fails(status: 500)),
+        expectLater(translator.translateOrThrow('Hello'), _fails(status: 500)),
+      ]);
+      expect(requests, hasLength(1));
+
+      status = 200;
+      expect((await translator.translateOrThrow('Hello')).from, 'en');
+    });
+
+    test('clearCache forgets, and drops a late answer', () async {
+      final late = Completer<http.Response>();
+      var first = true;
+      final requests = await _init(() {
+        if (first) {
+          first = false;
+          return late.future;
+        }
+        return _google;
+      });
+      final waiting = translator.translateOrThrow('Hello');
+      await pumpEventQueue();
+      await translator.clearCache();
+      late.complete(_google);
+      await waiting;
+
+      await translator.translateOrThrow('Hello');
+      expect(requests, hasLength(2));
+      await translator.clearCache();
+      await translator.translateOrThrow('Hello');
+      expect(requests, hasLength(3));
+    });
+
+    test('memory keeps the last used texts', () {
+      const result = TranslationResult(text: 'x');
+      final cache = MemoryTranslationCache(maxEntries: 2)
+        ..write('a', result)
+        ..write('b', result)
+        ..read('a')
+        ..write('c', result);
+      expect(cache.read('a'), result);
+      expect(cache.read('b'), isNull);
+      expect(cache.read('c'), result);
+
+      final off = MemoryTranslationCache(maxEntries: 0)..write('a', result);
+      expect(off.read('a'), isNull);
+    });
+
+    test('a broken cache does not stop a translation', () async {
+      await _init(() => _google, cache: _BrokenCache());
+      expect((await translator.translateOrThrow('Hello')).from, 'en');
     });
   });
 

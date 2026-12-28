@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -5,6 +7,7 @@ import 'constants/enums/translation_services.dart';
 import 'constants/languages/language_list.dart';
 import 'constants/strings/string.dart';
 import 'core/exceptions/exceptions.dart';
+import 'core/translation_cache.dart';
 import 'core/utils/log_utils.dart';
 import 'models/translation_result.dart';
 import 'services/translation_service.dart';
@@ -26,6 +29,14 @@ class UTranslator {
   /// The translation service to be used
   TranslationService _translationService =
       TranslationServiceFactory.create(TranslationServices.google);
+
+  TranslationServices _service = TranslationServices.google;
+
+  TranslationCache _cache = MemoryTranslationCache();
+
+  /// The requests without an answer yet, so the same text shares one. A new
+  /// map drops them: their answers are not saved.
+  Map<String, Future<TranslationResult>> _pending = {};
 
   /// The output language used for translation in the application's lifecycle
   /// If not provided, it will not translate the text, return the original text
@@ -54,6 +65,8 @@ class UTranslator {
   /// service is down (5xx), default is 2. Use 0 to never ask again.
   ///
   /// [client] Sends the requests, for example a `MockClient` in tests
+  ///
+  /// [cache] Keeps the translations, default is a new [MemoryTranslationCache]
   Future<void> init({
     final TranslationServices service = TranslationServices.google,
     required String outputLanguage,
@@ -61,10 +74,14 @@ class UTranslator {
     final Duration timeout = TranslationService.defaultTimeout,
     final int retries = TranslationService.defaultRetries,
     final http.Client? client,
+    final TranslationCache? cache,
   }) async {
     RangeError.checkNotNegative(retries, 'retries');
     LogUtils.enableLogging = enableLogging;
 
+    _service = service;
+    _cache = cache ?? MemoryTranslationCache();
+    _pending = {};
     _translationService = TranslationServiceFactory.create(
       service,
       client: client,
@@ -92,6 +109,14 @@ class UTranslator {
   /// ```
   void setOutputLanguage(String? outputLanguage) {
     _outputLanguage.value = ULanguageList.normalizeCode(outputLanguage);
+  }
+
+  /// Forget the saved translations.
+  ///
+  /// The widgets on the screen keep their text.
+  Future<void> clearCache() async {
+    _pending = {};
+    await _cache.clear();
   }
 
   /// Translate the given [text] from [from] language to [to] language if [to] is not null.
@@ -176,11 +201,42 @@ class UTranslator {
       return TranslationResult(text: text);
     }
 
-    final result = await _translationService.translate(
-      text,
-      fromLanguage,
-      toLanguage,
-    );
+    final key = '${_service.name}|$fromLanguage|$toLanguage|$text';
+    final pending = _pending;
+
+    return pending[key] ??= _load(key, text, fromLanguage, toLanguage)
+        .whenComplete(() => unawaited(pending.remove(key)));
+  }
+
+  /// The saved translation, or a new one from the service.
+  Future<TranslationResult> _load(
+    String key,
+    String text,
+    String fromLanguage,
+    String toLanguage,
+  ) async {
+    final service = _translationService;
+    final cache = _cache;
+    final pending = _pending;
+
+    try {
+      final saved = await cache.read(key);
+      if (saved != null) {
+        return saved;
+      }
+    } catch (e) {
+      LogUtils.printLog('Cannot read the cache: $e');
+    }
+
+    final result = await service.translate(text, fromLanguage, toLanguage);
+
+    if (identical(pending, _pending)) {
+      try {
+        await cache.write(key, result);
+      } catch (e) {
+        LogUtils.printLog('Cannot write the cache: $e');
+      }
+    }
 
     LogUtils.printLog('''
 =============================================================================

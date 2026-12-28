@@ -25,7 +25,7 @@ Translate text in Flutter with Google Translate, free and without an API key.
 | Yandex | Planned |
 | AI and ML services | Planned |
 
-Cache and `Text.rich` are planned too, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
+`Text.rich` is planned too, see the [roadmap](https://github.com/Fluttee/U-translator/blob/master/docs/ROADMAP.md).
 
 ## Install
 
@@ -62,7 +62,7 @@ try {
 
 ### Widgets
 
-They show the original first, then the translation. A rebuild does not translate again, a change of the text or the language does. A widget that is removed and created again, like in a long list, asks Google again.
+They show the original first, then the translation. A rebuild does not translate again, a change of the text or the language does.
 
 ```dart
 UTranslatorText('Hello, World!', to: 'fr', style: style)
@@ -95,10 +95,27 @@ UTranslatorText('Hello, World!')
 | `retries` | 2 | Asks again when there is no network or Google is down (5xx), never on 429 |
 | `enableLogging` | `false` | Prints the texts, in debug mode only |
 | `client` | | Your own `http.Client` |
+| `cache` | `MemoryTranslationCache()` | Where the translations are kept |
 
 `UTranslator.instance.setOutputLanguage('vi')` changes the language later. Widgets without `to` are translated again.
 
 The language codes are in `ULanguageList.languages`, more than 240 languages. Capitals do not matter, and `zh_CN` works like `zh-CN`.
+
+### Cache
+
+The last 500 texts are kept in memory until the app closes, so the same text is asked once.
+
+```dart
+await UTranslator.instance.clearCache();
+
+// Keep more, or 0 to keep nothing
+await UTranslator.instance.init(
+  outputLanguage: 'fr',
+  cache: MemoryTranslationCache(maxEntries: 2000),
+);
+```
+
+To keep them on disk, implement `TranslationCache` (`read`, `write`, `clear`) with the storage of your app.
 
 ### In your tests
 
@@ -118,7 +135,7 @@ await UTranslator.instance.init(
 
 - Call it from the user's device. Google answers 429 to many server addresses.
 - The text goes to Google. Say so in your privacy policy, and do not send secrets.
-- Nothing is saved: keep the translations you want to show again.
+- Nothing is saved on disk, unless you give it your own `TranslationCache`.
 - Do not translate a whole app with it. Use [Flutter localizations](https://docs.flutter.dev/ui/internationalization) for your own texts, and this for what your users write.
 
 ## Issues

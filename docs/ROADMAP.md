@@ -4,11 +4,11 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
 
 ## 0.2.0: fewer requests
 
-- [ ] **Cache the answers.** A widget that is removed and created again asks Google again (a long list, a reopened screen).
+- [x] **Cache the answers.** A widget that is removed and created again asked Google again (a long list, a reopened screen).
   - Start in memory, with a limit on the number of texts. Key: text, `from`, `to`, service.
   - Two widgets with the same text at the same time should share one request.
   - Saving on disk: leave the storage to the app through a small interface, no database in this package.
-- [ ] **Clear the cache.** Comes with the cache.
+- [x] **Clear the cache.** Comes with the cache.
 - [x] **Retry when it fails.** Only for no network and 5xx, with a growing delay. The timeout covers all the tries, so a timeout is not tried again.
   - Not for 429, and no try on the other Google address: asking again makes it worse.
 
