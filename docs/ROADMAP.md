@@ -10,7 +10,10 @@ What is not done yet, in the order it makes sense. No dates. The version numbers
   - Saving on disk: leave the storage to the app through a small interface, no database in this package.
 - [x] **Clear the cache.** Comes with the cache.
 - [x] **Retry when it fails.** Only for no network and 5xx, with a growing delay. The timeout covers all the tries, so a timeout is not tried again.
-  - Not for 429, and no try on the other Google address: asking again makes it worse.
+  - Not for 429: asking the same address again makes it worse.
+- [ ] **When Google refuses, ask the other Google address once?** To decide.
+  - For: the block is per address. Seen on 2026-12-26: 0 of 30 calls passed on `translate.googleapis.com`, 30 of 30 on `clients5.google.com`. A block can be a 302 too, not only a 429.
+  - Against: the second address can translate worse.
 
 ## 0.2.0: rich text
 
